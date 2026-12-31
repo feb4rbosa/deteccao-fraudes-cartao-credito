@@ -197,6 +197,13 @@ Como as variáveis V1 a V28 foram transformadas por PCA, seus significados origi
 
 A análise SHAP ajuda a compreender o comportamento do modelo, mas não demonstra causalidade.
 
+### Visualização da importância das variáveis
+
+O gráfico abaixo apresenta a contribuição das variáveis nas previsões realizadas pelo modelo.
+
+![Gráfico SHAP](grafico_shap.png)
+
+
 ---
 
 ## 📏 11. Métricas de Avaliação
