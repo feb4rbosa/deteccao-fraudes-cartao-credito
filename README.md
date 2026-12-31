@@ -203,6 +203,10 @@ O gráfico abaixo apresenta a contribuição das variáveis nas previsões reali
 
 ![Gráfico SHAP](grafico_shap.png)
 
+O SHAP foi utilizado para compreender como as variáveis influenciam as previsões do modelo. A análise permite identificar quais atributos apresentam maior contribuição para as classificações de fraude.
+
+Como as variáveis V1 a V28 passaram por transformação PCA, não é possível atribuir diretamente a elas significados financeiros específicos. Portanto, a interpretação considera sua influência estatística nas previsões do modelo.
+
 
 ---
 
