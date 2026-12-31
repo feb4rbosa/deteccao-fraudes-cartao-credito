@@ -1,128 +1,247 @@
-💳 Detecção de Fraudes em Cartões de Crédito
-📌 Sobre o projeto
+💳 DETECÇÃO DE FRAUDES EM CARTÕES DE CRÉDITO
+Projeto de Machine Learning | Python | Scikit-learn | XGBoost | SHAP
+📌 1. APRESENTAÇÃO DO PROJETO
 
-Projeto de Machine Learning desenvolvido para detectar transações fraudulentas em cartões de crédito, utilizando algoritmos de classificação e técnicas para lidar com dados desbalanceados.
+Este projeto tem como objetivo desenvolver modelos de Machine Learning capazes de identificar transações fraudulentas em cartões de crédito.
 
-O principal desafio é que as fraudes representam apenas uma pequena parcela das transações. Por isso, a acurácia isoladamente não é suficiente para avaliar um modelo.
+A detecção de fraudes é um desafio importante na área financeira, principalmente porque as transações fraudulentas representam uma parcela muito pequena do total de operações realizadas.
 
-O objetivo é identificar o maior número possível de fraudes, mantendo um equilíbrio entre precisão e recall.
+O grande desafio deste projeto é trabalhar com uma base de dados altamente desbalanceada, na qual aproximadamente 99,83% das transações são normais e apenas 0,17% são fraudulentas.
 
-📊 Base de dados
+Por esse motivo, a acurácia não pode ser utilizada como única métrica de avaliação.
 
-Dataset: Credit Card Fraud Detection
+O foco principal é identificar o maior número possível de fraudes, analisando principalmente o recall, a precisão e o F1-score.
 
-A base contém 284.807 transações e 31 colunas.
+📊 2. BASE DE DADOS
+
+Foi utilizado o dataset público Credit Card Fraud Detection, disponibilizado pelo TensorFlow.
+
+🔗 Acessar dataset
+
+Características da base:
+
+Característica	Descrição
+Total de transações	284.807
+Total de colunas originais	31
+Transações normais	99,83%
+Transações fraudulentas	0,17%
+Variável-alvo	Class
+
+Descrição das principais variáveis:
 
 Time: tempo decorrido desde a primeira transação.
 Amount: valor da transação.
-Class: variável-alvo.
-V1 a V28: variáveis transformadas por PCA.
+Class: classificação da transação.
+V1 até V28: variáveis transformadas por PCA para preservar a privacidade dos dados.
 
-Classes:
+Classificação:
 
-0: transação normal.
-1: transação fraudulenta.
+0 = Transação normal.
+1 = Transação fraudulenta.
+🔎 3. ANÁLISE EXPLORATÓRIA
 
-Distribuição aproximada:
+Na primeira etapa, foi realizada a exploração dos dados utilizando Pandas e ferramentas de visualização.
 
-99,83% de transações normais.
-0,17% de transações fraudulentas.
-🛠️ Preparação dos dados
+Foram analisados:
 
-Foram realizadas as seguintes etapas:
+Estrutura e dimensões da base.
+Primeiras linhas do dataset.
+Distribuição das classes.
+Quantidade de transações fraudulentas e normais.
+Proporção das fraudes em relação ao total.
 
-Carregamento dos dados diretamente pela URL utilizando Pandas.
-Análise exploratória.
-Transformação do valor com np.log1p.
-Padronização com StandardScaler.
-Separação entre treino e teste utilizando train_test_split com stratify.
-🤖 Modelos utilizados
+A análise confirmou o forte desbalanceamento da base.
 
-Foram treinados e comparados três algoritmos:
+Esse cenário demonstra por que um modelo que classifica todas as transações como normais pode apresentar uma acurácia elevada, mas ser completamente ineficiente na identificação de fraudes.
 
-Regressão Logística.
-Random Forest.
-XGBoost.
+⚙️ 4. PREPARAÇÃO DOS DADOS
 
-Também foram exploradas técnicas de otimização e balanceamento:
+Foram realizadas as seguintes etapas de preparação:
 
-Ajuste do limiar de decisão.
-GridSearchCV com seleção pelo recall.
-Oversampling.
-Undersampling.
-📈 Primeira comparação dos modelos
+1. Transformação do valor
 
-Resultados obtidos na avaliação inicial:
+Foi aplicada a transformação logarítmica utilizando np.log1p na variável Amount, reduzindo a assimetria da distribuição dos valores.
+
+2. Padronização
+
+Foi utilizado o StandardScaler, do Scikit-learn, para padronizar as variáveis numéricas.
+
+3. Separação dos dados
+
+A base foi dividida em treinamento e teste utilizando train_test_split.
+
+Foi utilizado stratify=y para preservar a proporção de fraudes nas duas divisões.
+
+4. Prevenção de vazamento de dados
+
+O scaler foi ajustado com os dados de treinamento e posteriormente aplicado aos dados de teste.
+
+🤖 5. MODELOS DE MACHINE LEARNING
+
+Foram utilizados três algoritmos principais:
+
+Regressão Logística
+
+Utilizada como modelo baseline para estabelecer uma referência inicial de desempenho.
+
+Random Forest
+
+Modelo baseado em conjunto de árvores de decisão, utilizando class_weight='balanced' para dar maior importância à classe minoritária.
+
+XGBoost
+
+Algoritmo de boosting utilizado para comparar o desempenho com os demais modelos, considerando o desbalanceamento por meio de scale_pos_weight.
+
+📈 6. COMPARAÇÃO DOS MODELOS
+
+Resultados da primeira avaliação realizada no conjunto de teste:
 
 Modelo	Acurácia	Precisão	Recall	F1-score
 Regressão Logística	97,41%	5,77%	91,84%	10,86%
 XGBoost	99,67%	32,58%	87,76%	47,51%
 Random Forest	99,95%	96,10%	75,51%	84,57%
-Interpretação
+Interpretação dos resultados
 
-A Regressão Logística apresentou o maior recall, identificando uma proporção maior das fraudes reais.
+Regressão Logística:
 
-O Random Forest apresentou a maior precisão e o melhor F1-score na comparação inicial, demonstrando maior equilíbrio entre precisão e recall.
+Apresentou o maior recall inicial, identificando uma proporção elevada das fraudes reais. Entretanto, apresentou baixa precisão, indicando muitos falsos positivos.
 
-O XGBoost apresentou resultados intermediários.
+XGBoost:
 
-Esses resultados mostram que a escolha do modelo depende do objetivo da análise e do custo associado aos falsos positivos e às fraudes não identificadas.
+Apresentou desempenho intermediário, com equilíbrio entre a identificação de fraudes e a quantidade de alertas incorretos.
 
-⚙️ Otimização
+Random Forest:
 
-Foi utilizado GridSearchCV para testar diferentes configurações do Random Forest.
+Apresentou a maior precisão e o maior F1-score na comparação inicial, demonstrando melhor equilíbrio entre precisão e recall.
 
-Configuração selecionada:
+Os resultados mostram que não basta buscar a maior acurácia: é necessário considerar o objetivo da aplicação e os custos dos diferentes tipos de erro.
 
-n_estimators: 50.
-max_depth: 10.
-Critério de seleção: recall.
-Validação cruzada: 2 divisões.
+🎯 7. AJUSTE DO LIMIAR DE DECISÃO
 
-Recall médio obtido na validação: 76,14%.
+Foi explorada a alteração do limiar de classificação do modelo XGBoost.
 
-🔍 Explicabilidade
+Inicialmente, o limiar padrão é 0,5.
 
-Foi explorada a biblioteca SHAP para interpretar a influência das variáveis nas previsões do modelo.
+Também foi testado o limiar de 0,3, com o objetivo de identificar mais transações potencialmente fraudulentas.
 
-A análise busca identificar quais atributos mais contribuíram para as classificações de fraude.
+A redução do limiar pode aumentar o recall, mas também pode elevar a quantidade de falsos positivos.
 
-As variáveis V1 a V28 são componentes transformados por PCA, portanto não possuem interpretação financeira direta.
+A escolha do limiar deve considerar o equilíbrio entre a detecção de fraudes e os alertas incorretos.
 
-📏 Métricas utilizadas
-Precisão: proporção de alertas de fraude que realmente eram fraudes.
-Recall: proporção de fraudes reais identificadas.
-F1-score: equilíbrio entre precisão e recall.
-Acurácia: proporção total de classificações corretas.
+🔧 8. OTIMIZAÇÃO COM GRIDSEARCHCV
 
-O recall recebeu atenção especial devido ao alto desbalanceamento da base.
+Foi utilizado o GridSearchCV para buscar configurações mais adequadas para o Random Forest.
 
-💻 Tecnologias utilizadas
-Python
-Google Colab
-Pandas
-NumPy
-Matplotlib
-Seaborn
-Scikit-learn
-XGBoost
-Imbalanced-learn
-SHAP
-📚 Aprendizados
+Parâmetros avaliados:
 
-Durante o desenvolvimento do projeto, foram praticados:
+Parâmetro	Valores testados
+n_estimators	50 e 100
+max_depth	10
+cv	2
+scoring	recall
 
-Análise de dados desbalanceados.
+Melhores parâmetros encontrados:
+
+Parâmetro	Resultado
+n_estimators	50
+max_depth	10
+
+Recall médio na validação: 76,14%.
+
+A otimização foi orientada pelo recall, considerando a importância de identificar a classe minoritária.
+
+⚖️ 9. TÉCNICAS DE BALANCEAMENTO
+
+Também foram exploradas técnicas para lidar com o desbalanceamento.
+
+Oversampling
+
+Aumenta a representação da classe minoritária por meio da geração de novas amostras, neste projeto utilizando repetição aleatória de exemplos fraudulentos.
+
+Undersampling
+
+Reduz a quantidade de exemplos da classe majoritária, buscando equilibrar a representação entre as classes.
+
+A comparação entre essas técnicas permite analisar como diferentes estratégias de balanceamento influenciam o desempenho dos modelos.
+
+🔍 10. EXPLICABILIDADE COM SHAP
+
+Foi explorada a biblioteca SHAP para interpretar as decisões do modelo XGBoost.
+
+O objetivo é compreender quais variáveis contribuíram mais para as classificações realizadas.
+
+O gráfico SHAP permite observar:
+
+Importância relativa das variáveis.
+Influência dos atributos nas previsões.
+Contribuição das variáveis para as decisões individuais e gerais.
+
+Como as variáveis V1 a V28 foram transformadas por PCA, seus significados originais não estão diretamente disponíveis.
+
+A análise SHAP ajuda a compreender o comportamento do modelo, mas não demonstra causalidade.
+
+📏 11. MÉTRICAS DE AVALIAÇÃO
+
+Foram utilizadas as seguintes métricas:
+
+Métrica	Significado
+Acurácia	Proporção total de classificações corretas
+Precisão	Proporção de alertas de fraude que realmente eram fraudes
+Recall	Proporção das fraudes reais identificadas
+F1-score	Equilíbrio entre precisão e recall
+
+Por que o recall é tão importante?
+
+Em um problema de detecção de fraudes, deixar uma transação fraudulenta passar pode representar um prejuízo financeiro.
+
+Por isso, identificar a maior quantidade possível de fraudes é um dos principais objetivos do projeto.
+
+Entretanto, a precisão também é importante, pois muitos falsos positivos podem gerar custos operacionais e bloquear transações legítimas.
+
+💻 12. TECNOLOGIAS UTILIZADAS
+Tecnologia	Aplicação
+Python	Linguagem de programação
+Google Colab	Ambiente de desenvolvimento
+Pandas	Manipulação de dados
+NumPy	Operações numéricas
+Matplotlib	Visualização de dados
+Seaborn	Visualização estatística
+Scikit-learn	Modelagem e avaliação
+XGBoost	Algoritmo de classificação
+Imbalanced-learn	Técnicas de balanceamento
+SHAP	Explicabilidade dos modelos
+📁 13. ESTRUTURA DO REPOSITÓRIO
+text
+deteccao-fraudes-cartao-credito/
+│
+├── README.md
+├── deteccao_fraudes_cartao_credito.ipynb
+└── comparacao_modelos.csv
+
+
+O dataset original não está armazenado no repositório. Ele é carregado diretamente pela URL disponibilizada na fonte dos dados.
+
+📚 14. APRENDIZADOS
+
+Durante o desenvolvimento deste projeto, foram praticados conceitos importantes de Ciência de Dados e Machine Learning:
+
+Análise exploratória de dados.
+Tratamento de dados desbalanceados.
+Preparação e padronização de variáveis.
 Treinamento de modelos de classificação.
-Comparação de métricas.
-Ajuste de hiperparâmetros.
-Técnicas de balanceamento.
-Explicabilidade de modelos de Machine Learning.
-📁 Arquivos do projeto
-deteccao_fraudes_cartao_credito.ipynb: notebook com o desenvolvimento e os experimentos.
-comparacao_modelos.csv: tabela de comparação dos modelos.
-👩‍💻 Conclusão
+Comparação de algoritmos.
+Avaliação por métricas específicas da classe minoritária.
+Otimização de hiperparâmetros.
+Ajuste de limiar de decisão.
+Interpretabilidade de modelos com SHAP.
+🏁 15. CONCLUSÃO
 
-O projeto demonstrou que, em problemas de detecção de fraudes, a acurácia não deve ser utilizada isoladamente.
+O desenvolvimento deste projeto demonstrou que a detecção de fraudes exige uma avaliação cuidadosa dos modelos, principalmente quando existe um forte desbalanceamento entre as classes.
 
-A análise de precisão, recall e F1-score permite compreender melhor o comportamento dos modelos e tomar decisões mais adequadas para problemas com classes desbalanceadas.
+A acurácia isolada pode transmitir uma impressão equivocada de desempenho.
+
+Por isso, métricas como precisão, recall e F1-score são fundamentais para compreender a capacidade de identificação das transações fraudulentas.
+
+O projeto proporcionou experiência prática com um problema real de classificação, desde a preparação dos dados até a avaliação e interpretação dos modelos.
+
+Projeto desenvolvido como desafio prático de Machine Learning.
